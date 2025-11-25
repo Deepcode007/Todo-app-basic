@@ -1,0 +1,352 @@
+<html>
+    <head>
+        <title>Dashboard</title>
+        <link rel="stylesheet" href="dashboard.css" >
+    </head>
+    <body>
+    <div class="header">
+        <h1>Dashboard</h1>
+        
+        <div class="user-controls">
+            <div class="user-profile">
+                Username: <span id="un" class="highlight-text"></span>
+            </div>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        
+        <div class="controls-grid">
+            
+            <div class="card">
+                <h3>Add a Todo</h3>
+                <div class="form-group">
+                    <input id="todovalue" type="text" placeholder="Todo name">
+                    <button id="addtodo" onclick="addtodo()">Add</button>
+                </div>
+                <span id="msg" class="msg-text"></span>
+            </div>
+
+            <div class="card">
+                <h3>Update details</h3>
+                <div class="form-group">
+                    <input id="todovalue1" type="text" placeholder="New Name">
+                    <input id="todoid1" type="number" placeholder="Todo Id">
+                </div>
+                <button id="update" onclick="update()">Update Todo</button>
+                <span id="msg1" class="msg-text"></span>
+            </div>
+
+            <div class="card">
+                <h3>Update status</h3>
+                <div class="form-group">
+                    <input id="todoid2" type="number" placeholder="Todo Id">
+                    <select id="todovalue2">
+                        <option value="true">Completed</option>
+                        <option value="false">Pending</option>
+                    </select>
+                </div>
+                <button id="sts" onclick="updatests()">Update Status</button>
+                <span id="msg2" class="msg-text"></span>
+            </div>
+
+            <div class="card">
+                <h3>Delete a todo</h3>
+                <div class="form-group">
+                    <input id="todoid3" type="number" placeholder="Todo Id">
+                    <button id="del" class="btn-danger" onclick="del()">Delete</button>
+                </div>
+                <span id="msg3" class="msg-text"></span>
+            </div>
+            
+            <div class="card summary-card">
+                <h3>My Summary</h3>
+                <button id="see" class="btn-outline" onclick="see()">Check Status</button>
+                <span id="msg4" class="msg-text"></span>
+            </div>
+
+        </div>
+
+        <div class="list-section">
+            <h2 class="section-title">Your <span class="highlight-text">Todos</span></h2>
+            <ol id="list" class="todo-list"></ol>
+        </div>
+
+    </div>
+        <script>
+            
+            function todos(){
+                let token=localStorage.getItem("token")
+                let url="http://localhost:3020/todos"
+                fetch(url,{
+                    method: "GET",
+                    headers: {'Content-Type':'application/json', "token":token}
+                }).then(async x=> await x.json())
+                .then(y=>{
+                    if(y.message=="Session expired")
+                    {
+                        alert("Session expired!!\nLogin again!!");
+                        window.location.href="http://localhost:3020/landing"
+                        return;
+                    }
+                    else if(y.length==1)
+                    {
+                        document.getElementById("list").textContent="No todos present."
+                        document.getElementById("un").textContent=y[0].username
+                        return;
+                    }
+                    document.getElementById("un").textContent=(y.pop()).username
+                    let list=document.getElementById("list")
+                    list.replaceChildren();
+                    for(let i of y)
+                    {
+                        let todo=document.createElement("li")
+                        let sts=(i.sts==false)? "Pending":"Completed"
+                        todo.innerHTML=i.text+"<br>Status: "+ sts+ "<br>Todo Id: "+i.tid+"<br><br>"
+                        todo.setAttribute("id","todos")
+                        list.appendChild(todo)
+                    }
+                })
+            }
+            todos()
+            setInterval(todos, 3000);
+
+            function addtodo()
+            {
+                let todo=document.getElementById("todovalue").value.trim()
+                if(todo=="")
+                {
+                    alert("Enter valid todo!!")
+                    return;
+                }
+
+                let url="http://localhost:3020/todo"
+                fetch(url,{
+                    method:"POST",
+                    headers: {"Content-Type":"application/json","token":localStorage.getItem("token")},
+                    body: JSON.stringify({todo:todo})
+                }).then(async x=> await x.json())
+                .then(y=>{
+
+                    let s;
+                    if(y.message=="not found" || y.message==false)
+                    {
+                        s="User unauthorised!!\nPlease login again!!"
+                        alert(s)
+                        localStorage.clear()
+                        window.location.href="http://localhost:3020/landing"
+                    }
+                    else if(y.message=="Session expired")
+                    {
+                        s="Session expired!\nPlease login again!!"
+                        alert(s)
+                        localStorage.clear()
+                        window.location.href="http://localhost:3020/landing"
+                    }
+                    s="Todo added successfully!! Todo id: "+y.todoid
+                    document.getElementById("msg").textContent=s
+                    document.getElementById("todovalue").value=""
+                    let arr=["msg1","msg2","msg3","msg4"]
+                    for(let i of arr)
+                    {
+                        document.getElementById(i).textContent="";
+                    }
+                    todos()
+                })
+            }
+
+            // update todo
+            function update()
+            {
+                let todo=document.getElementById("todovalue1").value.trim()
+                let tid=document.getElementById("todoid1").value
+
+                if(todo=="")
+                {
+                    alert("Enter valid todo!!")
+                    return;
+                }
+                else if(tid=="")
+                {
+                    alert("Enter todo id!!")
+                    return;
+                }
+
+                let url="http://localhost:3020/update/"+tid
+                fetch(url,{
+                    method:"PUT",
+                    headers: {"Content-Type":"application/json","token":localStorage.getItem("token")},
+                    body: JSON.stringify({text: todo})
+                }).then(async x=> await x.json())
+                .then(y=>{
+
+                    let s;
+                    if(y.message=="not found")
+                    {
+                        document.getElementById("msg1").textContent="Invalid Todo Id!!"
+                        document.getElementById("todoid1").value=""
+                        return;
+                    }
+                    else if(y.message=="Session expired")
+                    {
+                        s="Session expired!\nPlease login again!!"
+                        alert(s)
+                        localStorage.clear()
+                        window.location.href="http://localhost:3020/landing"
+                    }
+                    s="Todo updated successfully!!"
+
+                    document.getElementById("todovalue1").value=""
+                    document.getElementById("todoid1").value=""
+                    document.getElementById("msg1").textContent=s
+
+                    let arr=["msg","msg2","msg3","msg4"]
+                    for(let i of arr)
+                    {
+                        document.getElementById(i).textContent="";
+                    }
+                    todos()
+                })
+            }
+
+            //update sts
+            function updatests()
+            {
+                let sts=document.getElementById("todovalue2").value.trim()
+                let tid=document.getElementById("todoid2").value
+
+                if(tid=="")
+                {
+                    alert("Enter todo id!!")
+                    return;
+                }
+                else if(sts=="")
+                {
+                    alert("Select status !!")
+                    return;
+                }
+
+                let url="http://localhost:3020/update/"+tid
+                fetch(url,{
+                    method:"PUT",
+                    headers: {"Content-Type":"application/json","token":localStorage.getItem("token")},
+                    body: JSON.stringify({status: JSON.parse(sts)})
+                }).then(async x=> await x.json())
+                .then(y=>{
+
+                    let s;
+                    if(y.message=="not found")
+                    {
+                        document.getElementById("msg2").textContent="Invalid Todo Id!!"
+                        document.getElementById("todoid2").value=""
+                        return;
+                    }
+                    else if(y.message=="Session expired")
+                    {
+                        s="Session expired!\nPlease login again!!"
+                        alert(s)
+                        localStorage.clear()
+                        window.location.href="http://localhost:3020/landing"
+                    }
+                    s="Todo updated successfully!!"
+                    document.getElementById("msg2").textContent=s
+                    document.getElementById("todoid2").value=""
+                    let arr=["msg1","msg","msg3","msg4"]
+                    for(let i of arr)
+                    {
+                        document.getElementById(i).textContent="";
+                    }
+                    todos()
+                })
+            }
+
+
+            //delete todo
+            function del()
+            {
+                let tid=document.getElementById("todoid3").value
+                document.getElementById("msg3").textContent=""
+                if(tid=="")
+                {
+                    alert("Enter todo id!!")
+                    return;
+                }
+
+                let url="http://localhost:3020/delete/"+tid
+                fetch(url,{
+                    method:"DELETE",
+                    headers: {"Content-Type":"application/json","token":localStorage.getItem("token")}
+                }).then(async x=> await x.json())
+                .then(y=>{
+
+                    let s;
+                    if(y.message=="not found")
+                    {
+                        document.getElementById("msg3").textContent="Invalid Todo Id!!"
+                        document.getElementById("todoid3").value=""
+                        return;
+                    }
+                    else if(y.message=="Session expired")
+                    {
+                        s="Session expired!\nPlease login again!!"
+                        alert(s)
+                        localStorage.clear()
+                        window.location.href="http://localhost:3020/landing"
+                    }
+                    s="Todo Deleted successfully!!"
+                    document.getElementById("msg3").textContent=s
+                    document.getElementById("todoid3").value=""
+
+                    let arr=["msg1","msg2","msg","msg4"]
+                    for(let i of arr)
+                    {
+                        document.getElementById(i).textContent="";
+                    }
+                    todos()
+                })
+            }
+            
+
+            // see summary
+            function see()
+            {
+                let url="http://localhost:3020/summary"
+                let token=localStorage.getItem("token")
+                fetch(url,{
+                    method:"GET",
+                    headers:{"Content-Type":"Application/json","token":token}
+                }).then(async x=>await x.json())
+                .then(y=>{
+                    if(y.message=="not found")
+                    {
+                        document.getElementById("msg3").textContent="Invalid Todo Id!!"
+                        document.getElementById("todoid3").value=""
+                        return;
+                    }
+                    else if(y.message=="Session expired")
+                    {
+                        s="Session expired!\nPlease login again!!"
+                        alert(s)
+                        localStorage.clear()
+                        window.location.href="http://localhost:3020/landing"
+                    }
+                    document.getElementById("msg4").innerHTML="<br>Pending todos:  "+y.running+"<br>Completed todos:  "+y.finished
+                    let arr=["msg1","msg2","msg3","msg"]
+                    for(let i of arr)
+                    {
+                        document.getElementById(i).textContent="";
+                    }
+                })
+            }
+
+            // logout
+            function logout()
+            {
+                localStorage.clear()
+                alert("User Logged out successfully!!")
+                window.location.href="http://localhost:3020/landing"
+            }
+        </script>
+    </body>
+</html>

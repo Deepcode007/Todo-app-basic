@@ -1,0 +1,17 @@
+{
+  "name": "todo-app-with-jwt",
+  "version": "1.0.0",
+  "description": "A sleek, dark-themed Todo Application built with **Node.js** and **Vanilla JavaScript**. This application features a custom file-based database and implements **JWT (JSON Web Tokens)** for secure, stateless authentication.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

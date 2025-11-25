@@ -1,0 +1,245 @@
+body{
+    margin: 20px;
+    display:flex;
+    flex-direction: column;
+    /* background-color: #121212; */
+    background: radial-gradient(circle at center, #2c2c2c 0%, #121212 100%);
+}
+
+html{
+    display: flex;
+    justify-self: center;
+}
+/* #top{
+    display: flex;
+    flex-direction: row;
+    justify-content:space-between ;
+    align-self: center;
+    width: 200px;
+    margin: 0px;
+    background-color: rgb(156, 161, 161);
+} */
+
+.page-title {
+    text-align: center;      /* Center align */
+    font-family: sans-serif; /* Match your other fonts */
+    color: white;            /* Main text color */
+    margin-bottom: 30px;     /* Space between text and the Toggle */
+    font-size: 32px;         /* Nice and big */
+    font-weight: 700;        /* Bold */
+}
+
+/* The Green Word */
+.page-title .highlight {
+    color: #00d286;          /* Matches your button/toggle green */
+}
+
+
+#signup,#login{
+    background-color: brown;
+    height: 30px;
+    align-content: center;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* #card{
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+    width: 355px;
+    margin-top: 50px;
+} */
+
+/* 1. Base Setup for the Message Box */
+#msg {
+    display: none; /* Hidden by default */
+    width: 300px;
+    margin-top: 20px;
+    
+    /* Style */
+    padding: 12px 15px;
+    background-color: rgba(255, 77, 77, 0.15);
+    border: 1px solid #ff4d4d;
+    color: #ff4d4d;
+    border-radius: 8px;
+    box-sizing: border-box;
+    
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* The Shake Animation */
+.shake {
+    animation: errorShake 0.4s ease-in-out;
+}
+
+@keyframes errorShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+
+
+
+/* toggless */
+
+/* --- Core Container Styling --- */
+.toggle-container {
+  position: relative;
+  display: flex;
+  width: 300px;         /* Adjust total width */
+  height: 60px;         /* Adjust total height */
+  background-color: #1e1e1e; /* Inner dark background */
+  border: 2px solid #00d286; /* Green border */
+  border-radius: 30px;  /* Makes it pill-shaped */
+  overflow: hidden;
+  font-family: sans-serif;
+  margin-top: 100px;
+}
+
+/* --- Hide default radio buttons --- */
+.toggle-container input[type="radio"] {
+  display: none;
+}
+
+/* --- Text Labels Styling --- */
+.toggle-container label {
+  flex: 1;              /* Each label takes 50% width */
+  z-index: 2;           /* Places text on TOP of the slider */
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 18px;
+  color: #00d286;       /* Default text color (Green) */
+  transition: color 0.3s ease;
+  user-select: none;    /* Prevents highlighting text on click */
+}
+
+/* --- The Sliding Background (Green Pill) --- */
+.slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;           /* Covers exactly half */
+  height: 100%;
+  background-color: #00d286;
+  border-radius: 25px;  /* Slightly less than container to fit nicely */
+  z-index: 1;           /* Sits BEHIND the text */
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smooth slide */
+}
+
+/* --- Animation Logic --- */
+
+/* If 'Signup' is checked, move slider 100% to the right */
+#signup:checked ~ .slider {
+  transform: translateX(100%);
+}
+
+/* --- Text Contrast Logic --- */
+
+/* When an input is checked, make its neighbor label Dark Gray */
+input:checked + label {
+  color: #1e1e1e;
+}
+
+/*. login button            ✅*/
+
+#loginbtn , #signupbtn{
+  /* Size & Layout */
+  width: 300px;           /* Matches the width of your toggle */
+  height: 50px;           /* Good height for clicking */
+  display: block;         /* Ensures it sits on its own line */
+  
+  /* Colors (Matches your Theme) */
+  background-color: #00d286; /* The Green */
+  color: #1e1e1e;            /* The Dark Gray text */
+  
+  /* Typography */
+  font-family: sans-serif;
+  font-size: 18px;
+  font-weight: bold;
+  text-transform: uppercase; /* Optional: Makes it look more like a button */
+  
+  /* Shape & Borders */
+  border: none;
+  border-radius: 25px;    /* Fully rounded corners */
+  cursor: pointer;
+  
+  /* Animation */
+  transition: background-color 0.3s ease;
+}
+
+/* Hover Effect */
+#loginbtn:hover , #signupbtn:hover{
+  background-color: #00b372; /* Slightly darker green when hovered */
+}
+
+/* Click Effect */
+#loginbtn:active, #signupbtn:active {
+  transform: scale(0.98);    /* Tiny shrink when clicked */
+}
+
+
+
+
+/*.    input boxes*/
+
+/* 1. The Container (Card) */
+#card {
+    display: flex;           /* Enables flexbox layout */
+    flex-direction: column;  /* Stacks items vertically */
+    gap: 15px;               /* Adds equal space between every input */
+    align-items: center;     /* Centers inputs horizontally */
+    margin-top: 20px;        /* Spacing from the toggle above */
+    margin-bottom: 20px;     /* Spacing from the button below */
+}
+
+/* 2. The Inputs */
+#card input {
+    width: 300px;            /* Matches the width of your toggle and button */
+    padding: 15px;           /* Comfortable typing space */
+    
+    /* Dark Theme */
+    background-color: #1e1e1e; 
+    border: 2px solid #333;    /* Subtle border */
+    border-radius: 8px;        /* Modern rounded corners */
+    color: #ffffff;            /* White text */
+    
+    font-size: 16px;
+    outline: none;             /* Removes default blue outline */
+    box-sizing: border-box;    /* Ensures padding doesn't break the width */
+    transition: border-color 0.3s ease;
+}
+
+/* 3. Focus Effect (When you click inside) */
+#card input:focus {
+    border-color: #00d286;     /* Glows Green */
+}
+
+/* 4. Placeholder Text Color */
+#card input::placeholder {
+    color: #666;               /* subtle gray */
+}
+
+/* 1. Fix Background for Autofilled Inputs */
+#card input:-webkit-autofill,
+#card input:-webkit-autofill:hover, 
+#card input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #1e1e1e inset !important;
+    -webkit-text-fill-color: white !important;
+    border: 2px solid #333 !important; /* Force dark border when NOT focused */
+    transition: background-color 5000s ease-in-out 0s; /* Prevents flash of white */
+}
+
+/* 2. Fix Green Border when Autofilled Input is FOCUSED */
+#card input:-webkit-autofill:focus {
+    border-color: #00d286 !important; /* Force Green border when clicked */
+    -webkit-box-shadow: 0 0 0 30px #1e1e1e inset !important; /* Keep background dark */
+}

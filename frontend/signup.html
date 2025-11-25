@@ -1,0 +1,190 @@
+<html>
+
+<head>
+    <title>Welcome</title>
+    <link href="signup.css" rel="stylesheet">
+</head>
+
+<body>
+    <h1 class="page-title">
+        Let's Get <span class="highlight">Organized</span>
+    </h1>
+    <div class="toggle-container">
+        <input type="radio" id="login" name="auth-toggle">
+        <label for="login">Login</label>
+
+        <input type="radio" id="signup" name="auth-toggle" checked>
+        <label for="signup">Sign Up</label>
+
+        <div class="slider"></div>
+    </div>
+    
+    <div id="card">
+        <!-- <input type="text" placeholder="Email">
+            <input type="text" placeholder="Password">
+            <input type="text" placeholder="Username"> -->
+    </div>
+    <p id="msg"></p>
+
+
+    <script>
+
+
+        // signup func
+        function signup() {
+
+            let email = document.getElementById("email").value.trim()
+            let un = document.getElementById("un").value.trim()
+            let pwd = document.getElementById("pwd").value.trim()
+
+
+            if (!check(email, un, pwd)) return;
+
+            let url = "http://localhost:3020/signup"
+            fetch(url, {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json', "username": un, "password": pwd },
+                body: JSON.stringify({ username: un, password: pwd, email: email })
+            }).then(async x => await x.json())
+                .then(y => {
+                    if(!y.status)
+                    {
+                        showError("User id already exists. Try with Different id!");
+                        clear("email");
+                        return;
+                    }
+                    document.getElementById("msg").textContent = "User created Successfully";
+                })
+        }
+
+
+        // login func
+        function login() {
+            let email = document.getElementById("email").value.trim()
+            let pwd = document.getElementById("pwd").value.trim()
+            if (!check(email, pwd)) return;
+
+            let url = "http://localhost:3020/signin"
+            fetch(url, {
+                method: "POST",
+                headers: { 'Content-Type': 'application/json', "username": un, "password": pwd },
+                body: JSON.stringify({ email: email })
+            }).then(async x => await x.json())
+                .then(y => {
+
+                    if(y.status==false)
+                    {
+                        showError("User not found");
+                        clear("email","pwd");
+                        return;
+                    }
+                    else if(y.status=="incorrect")
+                    {
+                        showError("Invalid Password");
+                        clear("pwd");
+                        return;
+                    }
+
+                    localStorage.setItem("token", y.token)
+                    alert("User Logged in Successfully");
+                    window.location.href= "http://localhost:3020/dashboard"
+                })
+        }
+
+        // clear fields
+        function clear(...arr)
+        {
+            for(let i of arr) document.getElementById(i).value=""
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            let card = document.getElementById("card")
+            //email
+            let un = document.createElement("input")
+            un.setAttribute("placeholder", "Email")
+            un.setAttribute("id", "email")
+            un.setAttribute("oninput","clearError()")
+            card.appendChild(un)
+            // username
+            let em = document.createElement("input")
+            em.setAttribute("placeholder", "Username")
+            em.setAttribute("id", "un")
+            em.setAttribute("oninput","clearError()")
+            card.appendChild(em)
+            // password
+            let pwd = document.createElement("input")
+            pwd.setAttribute("placeholder", "Password")
+            pwd.setAttribute("id", "pwd")
+            pwd.setAttribute("type", "password")
+            pwd.setAttribute("oninput","clearError()")
+            card.appendChild(pwd)
+
+            // signup
+            let signupbtn = document.createElement("button")
+            signupbtn.textContent = "Sign up"
+            signupbtn.setAttribute("id", "signupbtn")
+            card.appendChild(signupbtn)
+
+            //login
+            let loginbtn = document.createElement("button")
+            loginbtn.textContent = "Login"
+            loginbtn.setAttribute("id", "loginbtn")
+            loginbtn.style.display = "none";
+            card.appendChild(loginbtn)
+
+            document.getElementById("signup").addEventListener("click", function () {
+                document.getElementById("un").style.display = "unset";
+                // clear(["email","un","pwd"]);
+                document.getElementById("loginbtn").style.display = "none";
+                document.getElementById("signupbtn").style.display = "unset"
+
+            });
+
+            document.getElementById("login").addEventListener("click", function () {
+                // clear(["email","pwd","un"]);
+                document.getElementById("un").style.display = "none";
+                document.getElementById("signupbtn").style.display = "none";
+                document.getElementById("loginbtn").style.display = "unset";
+            });
+
+            document.getElementById("signupbtn").addEventListener("click", signup)
+            document.getElementById("loginbtn").addEventListener("click", login)
+        })
+
+
+
+        function check(...arr)      // checkinng if empty input
+        {
+            for (let i of arr) {
+                if (i == "") {
+                    showError("Mandatory Fields cannot be blank!!")
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function clearError() {
+            let msg = document.getElementById("msg");
+            msg.innerText = "";           // clear the text
+            msg.classList.remove("shake"); // remove the animation class
+            // Force the browser to treat it as empty immediately
+            msg.style.display = "none";   
+        }
+
+        // 3. The Helper Function to Show Error
+        function showError(text) {
+            msg.style.display = "block";  // Force it to show
+            msg.innerText = text;         // Set text
+            
+            // Animation Reset Logic
+            msg.classList.remove("shake");
+            void msg.offsetWidth;         // Magic line to reset animation
+            msg.classList.add("shake");
+        }
+
+
+    </script>
+</body>
+
+</html>
